@@ -4,7 +4,7 @@
 
 [![tier](https://img.shields.io/badge/tier-edge--mid-blueviolet)](.)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](.)
-[![Rust](https://img.shields.io/badge/rust-1.75%2B-orange)](.)
+[![Rust](https://img.shields.io/badge/rust-1.89%2B-orange)](.)
 [![Jetson](https://img.shields.io/badge/jetson-Orin%20%7C%20Nano%20%7C%20AGX-76b900)](.)
 [![ROS2](https://img.shields.io/badge/ROS2-Humble-22314E)](.)
 [![CI](https://github.com/SuperInstance/quilt-jetson/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/SuperInstance/quilt-jetson/actions/workflows/ci.yml)
@@ -86,14 +86,7 @@ any kind of perception or sensor fusion.
 
 ## Quick start
 
-### Install (prebuilt)
-
-```bash
-# Download the latest release for Jetson (aarch64)
-curl -L https://github.com/SuperInstance/quilt-jetson/releases/latest/download/quilt-jetson -o quilt-jetson
-chmod +x quilt-jetson
-sudo mv quilt-jetson /usr/local/bin/
-```
+There is no published release yet, so there is no binary or `.deb` to download. Build it from source (Rust 1.89 or newer).
 
 ### Install (from source)
 
@@ -109,23 +102,20 @@ cargo build --release --features ros2
 cargo build --release --features vision-onnx
 ```
 
-### Run in 5 lines
+### Run it
+
+From the clone, after `cargo build --release`:
 
 ```bash
-# 1. Get an example sheet
-curl -L https://raw.githubusercontent.com/SuperInstance/quilt-jetson/master/examples/sensor-fusion.yaml -o sheet.yaml
+# 1. Start the server with an example sheet
+./target/release/quilt-jetson serve examples/sensor-fusion.yaml --port 8080
 
-# 2. (Optional) install the .deb for systemd integration
-sudo dpkg -i quilt-jetson_*.deb
+# 2. Open the web UI (from another machine, use the Jetson's address)
+#    http://localhost:8080
 
-# 3. Start the server
-quilt-jetson serve sheet.yaml --port 8080
-
-# 4. Open the web UI
-open http://jetson.local:8080
-
-# 5. (Optional) push some simulated sensor values
-quilt-jetson eval sheet.yaml position.x
+# 3. Or read one cell without a server
+./target/release/quilt-jetson eval examples/sensor-fusion.yaml position.x
+# prints "data": null, "status": "ready": no sensor has pushed a value
 ```
 
 ## Install on a Jetson (full)
@@ -155,12 +145,7 @@ cd quilt-jetson
 cargo build --release --features all
 
 # 5. Install
-sudo cp target/aarch64-unknown-linux-gnu/release/quilt-jetson /usr/local/bin/
-
-# 6. (Optional) install the systemd service
-sudo cp scripts/quilt-jetson.service /etc/systemd/system/
-sudo systemctl enable quilt-jetson
-sudo systemctl start quilt-jetson
+sudo cp target/release/quilt-jetson /usr/local/bin/
 ```
 
 ## Architecture
@@ -393,7 +378,7 @@ When adding a new cell evaluator, please:
 ## How this repo was built
 
 This repo follows the engineering standards from
-[`QUILT_ENGINEERING_BAR.md`](https://github.com/SuperInstance/quilt/blob/main/QUILT_ENGINEERING_BAR.md)
+[`engineering-bar.md`](https://github.com/SuperInstance/quilt/blob/main/docs/engineering-bar.md)
 in the main `quilt` repo. The key elements:
 
 - L1 Hygiene — Apache-2.0 LICENSE, README, CHANGELOG (this
