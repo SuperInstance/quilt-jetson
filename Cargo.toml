@@ -32,7 +32,7 @@ edition = "2021"
   # conservative default.
   rust-version = "1.89"
 description = "Quilt reactive runtime for NVIDIA Jetson devices — edge ML, ROS2, vision, federation"
-license = "Apache-2.0"
+license = "MIT"
 authors = ["The Quilt Authors"]
 repository = "https://github.com/SuperInstance/quilt-jetson"
 homepage = "https://superinstance.github.io/quilt/"
