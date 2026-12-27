@@ -21,10 +21,11 @@
 //!
 //! ## Implementation
 //!
-//! The bridge is built on `rclrs`, a pure-Rust ROS2 client. ROS2
-//! itself is a large install (the `ros-humble-desktop` package on
-//! Ubuntu is 1+ GB). To keep the default build self-contained, the
-//! `rclrs` dependency is **feature-gated** behind `--features ros2`.
+//! The live bridge would be built on `rclrs`, a pure-Rust ROS2 client.
+//! ROS2 itself is a large install (the `ros-humble-desktop` package on
+//! Ubuntu is 1+ GB), and the live bridge is **not implemented** in this
+//! repository — `src/ros2/bridge.rs` carries a `compile_error!` that
+//! says so.
 //!
 //! Without the feature, this module provides:
 //!
@@ -35,12 +36,17 @@
 //!   — so user code doesn't have to change when the feature is
 //!   enabled.
 //!
-//! With the feature, the stub is replaced by the real
-//! `rclrs`-backed implementation in `bridge.rs`.
+//! With the feature, the build STOPS with that `compile_error!`, on
+//! purpose. The `ros2` feature used to enable the `rclrs` dependency,
+//! which made the refusal unreachable: `rclrs` pulls
+//! `rosidl_runtime_rs`, whose build script panics with "Failed to
+//! determine ROS distro" on a machine without ROS2 — and a dependency's
+//! build script runs BEFORE this crate is compiled, so the message the
+//! CI job asserts on never appeared. The feature now selects the
+//! refusal and nothing else.
 //!
 //! ## Depends on
 //!
-//! - `rclrs` (optional, behind `ros2` feature).
 //! - `tokio` — for the subscription loop.
 //!
 //! ## Used by
@@ -90,7 +96,8 @@ impl TopicInfo {
 
 /// The ROS2 bridge. Holds the active subscribers and publishers
 /// keyed by topic name. In the stub implementation, this is just a
-/// registry; with the `ros2` feature, it holds an `rclrs::Context`.
+/// registry; the live `rclrs`-backed bridge is not implemented, and
+/// the `ros2` feature refuses to build rather than pretending.
 pub struct Ros2Bridge {
     /// The bridge mode — stub (no ROS2) or live.
     mode: BridgeMode,

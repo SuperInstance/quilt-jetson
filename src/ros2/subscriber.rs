@@ -16,7 +16,6 @@
 //!
 //! ## Depends on
 //!
-//! - `rclrs` (optional, behind `ros2` feature).
 //! - `crate::ros2::TopicInfo`.
 //!
 //! ## Used by
