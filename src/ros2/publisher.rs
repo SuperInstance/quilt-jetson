@@ -10,12 +10,12 @@
 //! is outbound (Quilt → ROS2).
 //!
 //! In stub mode, the publisher is a no-op that just logs what it
-//! would publish. With the `ros2` feature, it uses `rclrs` to
-//! publish real messages.
+//! would publish. The live, `rclrs`-backed publisher is not
+//! implemented: the `ros2` feature refuses to build (see
+//! `bridge.rs`).
 //!
 //! ## Depends on
 //!
-//! - `rclrs` (optional, behind `ros2` feature).
 //! - `crate::ros2::TopicInfo`.
 //!
 //! ## Used by

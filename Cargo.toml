@@ -140,13 +140,15 @@ regex = "1.10"
 url = "2.5"
 bytes = "1.6"
 
-# The rclrs (pure-Rust ROS2 client) is OPTIONAL because installing ROS2
-# on a development machine is a heavy install. We make it a feature so
-# that `cargo build` works out-of-the-box and `cargo build --features
-# ros2` brings in the real bridge. Tests for the bridge live in the
-# `tests/ros2_bridge.rs` integration test, which is `#[ignore]`d by
-# default to keep CI fast.
-rclrs = { version = "0.8", optional = true }
+# The rclrs (pure-Rust ROS2 client) WAS HERE, as an optional dependency
+# behind the `ros2` feature, and nothing used it: not one line of code
+# referenced `rclrs`. It was also what made the `ros2` refusal
+# unreachable -- see the `ros2` feature below.
+#
+# It is removed for the same reason `image`/`imageproc` were: a
+# declared dependency that no source file references. The live bridge
+# is not implemented, so the honest thing for the feature to do is
+# refuse, and the honest thing for the manifest to declare is nothing.
 
 # Likewise, the actual ONNX runtime (ort) is a large dependency with
 # platform-specific wheels. We abstract it behind a feature so the MVP
@@ -163,7 +165,19 @@ ort = { version = "=2.0.0-rc.14", optional = true }
 
 [features]
 default = []
-ros2 = ["dep:rclrs"]
+# `ros2` is a REFUSAL, not a build switch. `src/ros2/bridge.rs` carries
+# a `compile_error!` that says the live bridge is NOT IMPLEMENTED, and
+# the CI job asserts on exactly that message. The feature therefore
+# pulls in nothing: it selects the refusal.
+#
+# It USED to be `ros2 = ["dep:rclrs"]`, and that made the refusal
+# unreachable. `rclrs` pulls `rosidl_runtime_rs`, whose build script
+# panics with "Failed to determine ROS distro" on a machine without
+# ROS2 -- and a dependency's build script runs BEFORE this crate is
+# compiled, so the crate's own message never appeared and the CI
+# assertion ("--features ros2 must fail with NOT IMPLEMENTED") failed
+# on a failure that was not the one it was checking for.
+ros2 = []
 vision-onnx = ["dep:ort"]
 all = ["ros2", "vision-onnx"]
 
@@ -172,7 +186,15 @@ tempfile = "3.10"
 tokio-test = "0.4"
 wiremock = "0.6"
 httpmock = "0.7"
-serial_test = "4"
+# `serial_test` WAS HERE, and nothing used it: no `#[serial]` attribute
+# anywhere in the tree. It was also the dependency that broke the MSRV
+# job -- `serial_test = "4"` resolves to 4.0.1 (4.0.0 is yanked), and
+# 4.0.1 declares `rust-version = 1.93.1`, which is ABOVE the 1.89 floor
+# this crate declares. A dev-dependency nothing references was setting
+# the MSRV of the whole crate.
+#
+# Same shape as the `image`/`imageproc` removal above: a declared
+# dependency that no source file references. Removed, not pinned.
 
 [profile.dev]
 opt-level = 0
